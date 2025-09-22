@@ -1,0 +1,104 @@
+<div class="header">
+    <div style="display: flex; align-items: center; gap: 1rem;">
+        <button class="mobile-menu-btn" onclick="toggleSidebar()">☰</button>
+        <h1 class="page-title">Order Management</h1>
+    </div>
+</div>
+<div class="content">
+    <div class="container">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Total Orders</div>
+                <div class="stat-value">{{ order_stats.total_orders }}</div>
+                <div class="stat-change up">+18.2%</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Pending</div>
+                <div class="stat-value">{{ order_stats.pending }}</div>
+                <div class="stat-change" style="color: #666666;">3.6%</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Processing</div>
+                <div class="stat-value">{{ order_stats.processing }}</div>
+                <div class="stat-change">7.2%</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Delivered</div>
+                <div class="stat-value">{{ order_stats.delivered }}</div>
+                <div class="stat-change up">89.2%</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <h2 class="card-title">Recent Orders</h2>
+                <div style="display: flex; gap: 0.5rem;">
+                    <select id="status-filter" style="padding: 0.5rem; border: 1px solid #cccccc; border-radius: 4px;">
+                        {% for status in status_options %}
+                        <option value="{{ status }}" {% if status == current_status_filter %}selected{% endif %}>
+                            {% if status == 'all' %}All Status{% else %}{{ status }}{% endif %}
+                        </option>
+                        {% endfor %}
+                    </select>
+                    <select id="date-filter" style="padding: 0.5rem; border: 1px solid #cccccc; border-radius: 4px;">
+                        {% for value, label in date_options %}
+                        <option value="{{ value }}" {% if value == current_date_filter %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                    <div class="dropdown" style="position: relative;">
+                        <button class="btn" onclick="toggleExportDropdown()">Export ▼</button>
+                        <div class="dropdown-menu" id="export-dropdown" style="display: none; position: absolute; top: 100%; right: 0; background: white; border: 1px solid #cccccc; border-radius: 4px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); min-width: 120px; z-index: 10;">
+                            <a href="#" onclick="exportOrders('csv')" style="display: block; padding: 0.5rem; text-decoration: none; color: #333333; border-bottom: 1px solid #e5e7eb;">CSV</a>
+                            <a href="#" onclick="exportOrders('json')" style="display: block; padding: 0.5rem; text-decoration: none; color: #333333;">JSON</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="orders-table-container">
+                {% include 'dashboard/partials/orders_table.html' %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function toggleExportDropdown() {
+        const dropdown = document.getElementById('export-dropdown');
+        dropdown.style.display = dropdown.style.display === 'none' ? 'block' : 'none';
+    }
+
+    function exportOrders(format) {
+        const statusFilter = document.getElementById('status-filter').value;
+        const dateFilter = document.getElementById('date-filter').value;
+        const url = `{% url 'dashboard:export_orders' %}?status=${statusFilter}&date=${dateFilter}&format=${format}`;
+        window.open(url, '_blank');
+        toggleExportDropdown();
+    }
+
+    document.getElementById('status-filter').addEventListener('change', function() {
+        filterOrders();
+    });
+
+    document.getElementById('date-filter').addEventListener('change', function() {
+        filterOrders();
+    });
+
+    function filterOrders() {
+        const statusFilter = document.getElementById('status-filter').value;
+        const dateFilter = document.getElementById('date-filter').value;
+
+        htmx.ajax('GET', `{% url 'dashboard:filter_orders' %}?status=${statusFilter}&date=${dateFilter}`, {
+            target: '#orders-table-container',
+            swap: 'innerHTML'
+        });
+    }
+
+    // Close dropdown when clicking outside
+    document.addEventListener('click', function(event) {
+        const dropdown = document.getElementById('export-dropdown');
+        const button = event.target.closest('.dropdown');
+        if (!button && dropdown.style.display === 'block') {
+            dropdown.style.display = 'none';
+        }
+    });
+</script>

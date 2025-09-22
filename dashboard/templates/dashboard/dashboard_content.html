@@ -1,0 +1,115 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Business Overview - Dashboard{% endblock %}
+{% block page_title %}Business Overview{% endblock %}
+
+{% block content %}
+<div class="stats-grid">
+    {% for stat in stats %}
+    <div class="stat-card">
+        <div class="stat-label">{{ stat.label }}</div>
+        <div class="stat-value">{{ stat.value }}</div>
+        <div class="stat-change {{ stat.trend }}">{{ stat.change }}</div>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="content-grid">
+    <div class="card">
+        <h2 class="card-title">Revenue Trends</h2>
+        <div class="period-selector">
+            <button class="period-btn"
+                    hx-get="{% url 'dashboard:update_chart' %}?period=1month"
+                    hx-target="#chart-container"
+                    hx-swap="innerHTML">1 Month</button>
+            <button class="period-btn active"
+                    hx-get="{% url 'dashboard:update_chart' %}?period=6months"
+                    hx-target="#chart-container"
+                    hx-swap="innerHTML">6 Months</button>
+            <button class="period-btn"
+                    hx-get="{% url 'dashboard:update_chart' %}?period=1year"
+                    hx-target="#chart-container"
+                    hx-swap="innerHTML">1 Year</button>
+        </div>
+        <div id="chart-container" class="chart-container">
+            {% include 'dashboard/partials/chart.html' %}
+        </div>
+    </div>
+
+    <div class="card">
+        <h2 class="card-title">Recent Activities</h2>
+        <ul class="activity-list"
+            id="activity-list"
+            hx-get="{% url 'dashboard:update_activities' %}"
+            hx-trigger="every 5s">
+            {% include 'dashboard/partials/activities.html' %}
+        </ul>
+    </div>
+</div>
+
+<div class="card">
+    <h2 class="card-title">System Performance</h2>
+    <div class="performance-grid">
+        {% for item in performance_data %}
+        <div class="performance-item {{ item.status }}">
+            <div class="performance-metric">{{ item.metric }}</div>
+            <div class="performance-value">{{ item.value }}</div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="card" style="margin-top: 1.5rem;">
+    <h2 class="card-title">Revenue Details</h2>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Month</th>
+                    <th>Revenue</th>
+                    <th>Profit</th>
+                    <th>Margin</th>
+                    <th>MoM Growth</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>June</td>
+                    <td>$32,450</td>
+                    <td>$12,000</td>
+                    <td>37.0%</td>
+                    <td>+10.2%</td>
+                </tr>
+                <tr>
+                    <td>May</td>
+                    <td>$29,500</td>
+                    <td>$10,500</td>
+                    <td>35.6%</td>
+                    <td>-4.8%</td>
+                </tr>
+                <tr>
+                    <td>April</td>
+                    <td>$31,000</td>
+                    <td>$11,000</td>
+                    <td>35.5%</td>
+                    <td>+17.0%</td>
+                </tr>
+                <tr>
+                    <td>March</td>
+                    <td>$26,500</td>
+                    <td>$9,000</td>
+                    <td>34.0%</td>
+                    <td>-5.4%</td>
+                </tr>
+                <tr>
+                    <td>February</td>
+                    <td>$28,000</td>
+                    <td>$9,500</td>
+                    <td>33.9%</td>
+                    <td>+12.0%</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
